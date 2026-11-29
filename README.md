@@ -1,0 +1,115 @@
+# FastAPI Production Starter
+
+A batteries-included, production-minded starter for building APIs with **FastAPI**. It
+gives you the pieces every real project needs — JWT auth, a database, typed schemas,
+tests, Docker, and CI — so you can start on business logic instead of wiring boilerplate.
+
+Built for the [FastAPI](https://github.com/tiangolo/fastapi) community: a clean, correct
+starting point you can copy and adapt without undoing a tutorial's mistakes.
+
+## What's inside
+
+- **JWT authentication** — register, log in, and protect routes with OAuth2 bearer tokens.
+  Passwords hashed with bcrypt; tokens signed with PyJWT.
+- **SQLAlchemy 2.0** — typed ORM models and a scoped session dependency. Defaults to
+  SQLite so it runs anywhere; point `DATABASE_URL` at PostgreSQL for production.
+- **Pydantic v2** — request/response schemas with validation (e.g. email format, password
+  length) and `from_attributes` serialization.
+- **Dependency injection** — `get_db` and `get_current_user` you can reuse on any route.
+- **Tests** — end-to-end pytest suite covering the full auth flow and its edge cases.
+- **Docker** + **GitHub Actions CI** — run it in a container, and every push is tested.
+
+## Quickstart
+
+```bash
+git clone https://github.com/Thush099/fastapi-production-starter
+cd fastapi-production-starter
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+
+cp .env.example .env         # then set SECRET_KEY to a long random value
+uvicorn app.main:app --reload
+```
+
+Open <http://127.0.0.1:8000/docs> for interactive Swagger docs (the **Authorize** button
+works with the login endpoint), or hit `/health` to check it's up.
+
+## API
+
+| Method | Path             | Auth   | Description                        |
+| ------ | ---------------- | ------ | ---------------------------------- |
+| GET    | `/health`        | public | Liveness check                     |
+| POST   | `/auth/register` | public | Create an account (email + password) |
+| POST   | `/auth/login`    | public | Exchange credentials for a JWT     |
+| GET    | `/users/me`      | bearer | Return the current user            |
+
+### Example
+
+```bash
+curl -X POST localhost:8000/auth/register \
+  -H 'Content-Type: application/json' \
+  -d '{"email": "dev@example.com", "password": "strongpass1"}'
+
+curl -X POST localhost:8000/auth/login \
+  -d 'username=dev@example.com&password=strongpass1'
+# -> {"access_token": "...", "token_type": "bearer"}
+
+curl localhost:8000/users/me -H "Authorization: Bearer <token>"
+```
+
+## Run the tests
+
+```bash
+pytest -q
+```
+
+The suite runs against an in-memory SQLite database, so it needs no external services.
+
+## Run with Docker
+
+```bash
+docker build -t fastapi-starter .
+docker run -p 8000:8000 -e SECRET_KEY=$(openssl rand -hex 32) fastapi-starter
+```
+
+## Project structure
+
+```
+app/
+  main.py        # FastAPI app and /health
+  config.py      # Settings (pydantic-settings, reads .env)
+  db.py          # Engine, session factory, get_db dependency
+  models.py      # SQLAlchemy ORM models (User)
+  schemas.py     # Pydantic request/response schemas
+  security.py    # bcrypt hashing + JWT encode/decode
+  deps.py        # get_current_user + OAuth2 scheme
+  routers/
+    auth.py      # /auth/register, /auth/login
+    users.py     # /users/me
+tests/           # pytest suite (in-memory DB)
+Dockerfile       # container image
+.github/workflows/ci.yml  # test on every push/PR
+```
+
+## Configuration
+
+Settings come from environment variables (or a `.env` file — see `.env.example`):
+
+| Variable                     | Default                  | Notes                                  |
+| ---------------------------- | ------------------------ | -------------------------------------- |
+| `DATABASE_URL`               | `sqlite:///./app.db`     | Any SQLAlchemy URL (e.g. PostgreSQL)   |
+| `SECRET_KEY`                 | `change-me-in-production`| **Set a long random value in prod.**   |
+| `ACCESS_TOKEN_EXPIRE_MINUTES`| `30`                     | JWT lifetime                           |
+
+## Going to production
+
+This starter keeps things simple, but a real deployment should also:
+
+- **Set `SECRET_KEY`** from a secrets manager, never the default.
+- **Use Alembic** for database migrations instead of `Base.metadata.create_all`.
+- **Serve over HTTPS** and add rate limiting to the auth endpoints.
+- **Use PostgreSQL** (set `DATABASE_URL`) rather than SQLite for concurrent workloads.
+
+## License
+
+MIT — use it, change it, ship it. Attribution appreciated but not required.
