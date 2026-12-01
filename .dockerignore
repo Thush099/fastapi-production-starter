@@ -1,0 +1,20 @@
+# Secrets and local state must never reach the image (COPY . . would take them).
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite3
+
+# Virtualenvs, caches, VCS — several hundred MB of build context.
+.venv/
+venv/
+.git/
+.github/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Test suite is not needed inside the runtime image.
+tests/

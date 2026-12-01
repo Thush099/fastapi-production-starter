@@ -57,6 +57,9 @@ curl -X POST localhost:8000/auth/login \
 curl localhost:8000/users/me -H "Authorization: Bearer <token>"
 ```
 
+Emails are stored lowercased and login is case-insensitive, so `Dev@Example.com` and
+`dev@example.com` are the same account (and cannot be registered twice).
+
 ## Run the tests
 
 ```bash
@@ -71,6 +74,9 @@ The suite runs against an in-memory SQLite database, so it needs no external ser
 docker build -t fastapi-starter .
 docker run -p 8000:8000 -e SECRET_KEY=$(openssl rand -hex 32) fastapi-starter
 ```
+
+The `.dockerignore` keeps a local `.env` (and `.git`, `.venv`, dev databases) out of
+the image — pass secrets with `-e` or a secrets manager, never in layers.
 
 ## Project structure
 
@@ -88,6 +94,7 @@ app/
     users.py     # /users/me
 tests/           # pytest suite (in-memory DB)
 Dockerfile       # container image
+.dockerignore    # keeps .env, .venv, .git and DBs out of the image
 .github/workflows/ci.yml  # test on every push/PR
 ```
 

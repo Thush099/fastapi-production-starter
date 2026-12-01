@@ -28,7 +28,7 @@ def register(payload: UserCreate, db: Session = Depends(get_db)) -> User:
 def login(
     form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)
 ) -> Token:
-    user = db.query(User).filter(User.email == form.username).first()
+    user = db.query(User).filter(User.email == form.username.lower()).first()
     if not user or not verify_password(form.password, user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
