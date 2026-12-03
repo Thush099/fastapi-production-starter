@@ -1,9 +1,23 @@
 """Pydantic request/response schemas."""
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    TypeAdapter,
+    field_validator,
+)
 
 from .security import MAX_PASSWORD_BYTES
+
+_EMAIL_ADAPTER = TypeAdapter(EmailStr)
+
+
+def canonical_email(value: str) -> str:
+    """Normalize an email the same way for storage and login lookups."""
+    return _EMAIL_ADAPTER.validate_python(value).lower()
 
 
 class UserCreate(BaseModel):
@@ -15,7 +29,7 @@ class UserCreate(BaseModel):
     def normalize_email(cls, value: str) -> str:
         # Store one canonical form: 'Dev@Example.com' must not become a second
         # account or lock its owner out at login.
-        return value.lower()
+        return canonical_email(value)
 
     @field_validator("password")
     @classmethod

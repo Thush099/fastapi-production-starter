@@ -96,6 +96,34 @@ class TestEmailCaseHandling:
         assert first.status_code == 201
         assert second.status_code == 409
 
+    def test_login_with_punycode_form_after_unicode_registration(self, client):
+        client.post(
+            "/auth/register",
+            json={"email": "Person@Bücher.de", "password": "strongpass1"},
+        )
+        res = client.post(
+            "/auth/login",
+            data={"username": "person@xn--bcher-kva.de", "password": "strongpass1"},
+        )
+        assert res.status_code == 200
+
+    def test_login_with_unicode_form_after_punycode_registration(self, client):
+        client.post(
+            "/auth/register",
+            json={"email": "person@xn--bcher-kva.de", "password": "strongpass1"},
+        )
+        res = client.post(
+            "/auth/login",
+            data={"username": "Person@Bücher.de", "password": "strongpass1"},
+        )
+        assert res.status_code == 200
+
+    def test_malformed_login_email_is_unauthorized(self, client):
+        res = client.post(
+            "/auth/login", data={"username": "not-an-email", "password": "strongpass1"}
+        )
+        assert res.status_code == 401
+
     def test_token_subject_matches_stored_email(self, client):
         client.post(
             "/auth/register",

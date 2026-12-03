@@ -58,8 +58,9 @@ curl -X POST localhost:8000/auth/login \
 curl localhost:8000/users/me -H "Authorization: Bearer <token>"
 ```
 
-Emails are stored lowercased and login is case-insensitive, so `Dev@Example.com` and
-`dev@example.com` are the same account (and cannot be registered twice).
+Emails are canonicalized before storage and login — lowercased, with internationalized
+domains normalized — so `Dev@Example.com`, `dev@example.com`, and their punycode and
+Unicode domain forms are the same account (and cannot be registered twice).
 
 ## Run the tests
 
