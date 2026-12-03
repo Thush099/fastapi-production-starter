@@ -10,7 +10,8 @@ starting point you can copy and adapt without undoing a tutorial's mistakes.
 ## What's inside
 
 - **JWT authentication** — register, log in, and protect routes with OAuth2 bearer tokens.
-  Passwords hashed with bcrypt; tokens signed with PyJWT.
+  Passwords hashed with bcrypt (input over bcrypt's 72-byte limit is rejected,
+ not truncated); tokens signed with PyJWT.
 - **SQLAlchemy 2.0** — typed ORM models and a scoped session dependency. Defaults to
   SQLite so it runs anywhere; point `DATABASE_URL` at PostgreSQL for production.
 - **Pydantic v2** — request/response schemas with validation (e.g. email format, password

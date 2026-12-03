@@ -108,3 +108,38 @@ class TestEmailCaseHandling:
         me = client.get("/users/me", headers={"Authorization": f"Bearer {token}"})
         assert me.status_code == 200
         assert me.json()["email"] == "me@example.com"
+
+
+class TestPasswordLength:
+    """bcrypt only uses the first 72 bytes; longer passwords must not slip in."""
+
+    def test_password_of_exactly_72_bytes_works(self, client):
+        password = "a" * 72
+        assert _register(client, password=password).status_code == 201
+        response = client.post(
+            "/auth/login",
+            data={"username": "dev@example.com", "password": password},
+        )
+        assert response.status_code == 200
+
+    def test_register_rejects_73_byte_password(self, client):
+        assert _register(client, password="a" * 73).status_code == 422
+
+    def test_register_counts_utf8_bytes_not_characters(self, client):
+        # 37 characters, but 74 UTF-8 bytes.
+        assert _register(client, password="é" * 37).status_code == 422
+
+    def test_password_tail_is_not_ignored(self, client):
+        password = "a" * 72
+        assert _register(client, password=password).status_code == 201
+        response = client.post(
+            "/auth/login",
+            data={"username": "dev@example.com", "password": password + "tail"},
+        )
+        assert response.status_code == 401
+
+    def test_verify_password_rejects_over_72_bytes(self):
+        from app.security import hash_password, verify_password
+
+        hashed = hash_password("a" * 72)
+        assert verify_password("a" * 72 + "tail", hashed) is False

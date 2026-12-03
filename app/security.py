@@ -7,13 +7,32 @@ import jwt
 from .config import settings
 
 
+# bcrypt only uses the first 72 bytes of a password. Accepting longer input
+# would silently truncate it, so a different tail would still authenticate.
+MAX_PASSWORD_BYTES = 72
+
+
 def hash_password(password: str) -> str:
-    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+    """Hash a password, rejecting input bcrypt would silently truncate."""
+    encoded = password.encode("utf-8")
+    if len(encoded) > MAX_PASSWORD_BYTES:
+        raise ValueError(
+            f"Password must be at most {MAX_PASSWORD_BYTES} UTF-8 bytes"
+        )
+    return bcrypt.hashpw(encoded, bcrypt.gensalt()).decode()
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
+    """Check a password, refusing input bcrypt would truncate.
+
+    bcrypt only compares the first 72 bytes, so without this guard a different
+    password sharing that prefix would still authenticate.
+    """
+    encoded = plain_password.encode("utf-8")
+    if len(encoded) > MAX_PASSWORD_BYTES:
+        return False
     try:
-        return bcrypt.checkpw(plain_password.encode(), hashed_password.encode())
+        return bcrypt.checkpw(encoded, hashed_password.encode())
     except ValueError:
         return False
 

@@ -3,6 +3,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
+from .security import MAX_PASSWORD_BYTES
+
 
 class UserCreate(BaseModel):
     email: EmailStr
@@ -14,6 +16,16 @@ class UserCreate(BaseModel):
         # Store one canonical form: 'Dev@Example.com' must not become a second
         # account or lock its owner out at login.
         return value.lower()
+
+    @field_validator("password")
+    @classmethod
+    def fit_bcrypt_limit(cls, value: str) -> str:
+        # bcrypt ignores bytes past 72; reject instead of truncating the secret.
+        if len(value.encode("utf-8")) > MAX_PASSWORD_BYTES:
+            raise ValueError(
+                f"password must be at most {MAX_PASSWORD_BYTES} bytes when UTF-8 encoded"
+            )
+        return value
 
 
 class UserOut(BaseModel):
