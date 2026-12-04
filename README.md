@@ -13,7 +13,8 @@ starting point you can copy and adapt without undoing a tutorial's mistakes.
   Passwords hashed with bcrypt (input over bcrypt's 72-byte limit is rejected,
  not truncated); tokens signed with PyJWT.
 - **SQLAlchemy 2.0** — typed ORM models and a scoped session dependency. Defaults to
-  SQLite so it runs anywhere; point `DATABASE_URL` at PostgreSQL for production.
+  SQLite so it runs anywhere; set `DATABASE_URL=postgresql+psycopg://...` for
+  PostgreSQL (the psycopg driver is included).
 - **Pydantic v2** — request/response schemas with validation (e.g. email format, password
   length) and `from_attributes` serialization.
 - **Dependency injection** — `get_db` and `get_current_user` you can reuse on any route.
@@ -106,7 +107,7 @@ Settings come from environment variables (or a `.env` file — see `.env.example
 
 | Variable                     | Default                  | Notes                                  |
 | ---------------------------- | ------------------------ | -------------------------------------- |
-| `DATABASE_URL`               | `sqlite:///./app.db`     | Any SQLAlchemy URL (e.g. PostgreSQL)   |
+| `DATABASE_URL`               | `sqlite:///./app.db`     | Any SQLAlchemy URL; use `postgresql+psycopg://...` for PostgreSQL |
 | `SECRET_KEY`                 | `change-me-in-production`| **Set a long random value in prod.**   |
 | `ACCESS_TOKEN_EXPIRE_MINUTES`| `30`                     | JWT lifetime                           |
 
@@ -117,7 +118,8 @@ This starter keeps things simple, but a real deployment should also:
 - **Set `SECRET_KEY`** from a secrets manager, never the default.
 - **Use Alembic** for database migrations instead of `Base.metadata.create_all`.
 - **Serve over HTTPS** and add rate limiting to the auth endpoints.
-- **Use PostgreSQL** (set `DATABASE_URL`) rather than SQLite for concurrent workloads.
+- **Use PostgreSQL** (set `DATABASE_URL=postgresql+psycopg://...`) rather than SQLite
+  for concurrent workloads.
 
 ## License
 
