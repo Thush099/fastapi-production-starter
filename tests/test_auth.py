@@ -31,6 +31,16 @@ def test_duplicate_register_conflicts(client):
     assert _register(client).status_code == 409
 
 
+def test_concurrent_duplicate_register_conflicts(client, monkeypatch):
+    """Two requests can both pass the pre-check before either commits."""
+    from sqlalchemy.orm import Query
+
+    assert _register(client).status_code == 201
+    # Simulate the race: the duplicate pre-check sees no existing row.
+    monkeypatch.setattr(Query, "first", lambda self: None)
+    assert _register(client).status_code == 409
+
+
 def test_login_with_wrong_password_is_unauthorized(client):
     _register(client)
     response = client.post(
