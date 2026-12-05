@@ -1,5 +1,9 @@
 """End-to-end auth flow: register -> login -> access a protected route."""
 
+import jwt
+
+from app.config import settings
+
 
 def _register(client, email="dev@example.com", password="strongpass1"):
     return client.post(
@@ -89,6 +93,33 @@ def test_me_with_garbage_token_is_unauthorized(client):
         "/users/me", headers={"Authorization": "Bearer not-a-real-token"}
     )
     assert response.status_code == 401
+
+
+def test_token_without_expiry_is_unauthorized(client):
+    _register(client)
+    token = jwt.encode(
+        {"sub": "dev@example.com"},
+        settings.secret_key,
+        algorithm=settings.algorithm,
+    )
+    response = client.get(
+        "/users/me", headers={"Authorization": f"Bearer {token}"}
+    )
+    assert response.status_code == 401
+
+
+def test_token_with_malformed_expiry_is_unauthorized(client):
+    _register(client)
+    for exp in (None, [], {}):
+        token = jwt.encode(
+            {"sub": "dev@example.com", "exp": exp},
+            settings.secret_key,
+            algorithm=settings.algorithm,
+        )
+        response = client.get(
+            "/users/me", headers={"Authorization": f"Bearer {token}"}
+        )
+        assert response.status_code == 401, (exp, response.text)
 
 
 class TestEmailCaseHandling:

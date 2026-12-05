@@ -49,8 +49,17 @@ def decode_access_token(token: str) -> str | None:
     """Return the token subject (user email), or None if invalid/expired."""
     try:
         payload = jwt.decode(
-            token, settings.secret_key, algorithms=[settings.algorithm]
+            token,
+            settings.secret_key,
+            algorithms=[settings.algorithm],
+            options={"require": ["exp", "sub"]},
         )
-    except jwt.PyJWTError:
+    except (jwt.PyJWTError, TypeError, ValueError, OverflowError):
+        # Malformed exp/sub claims (for example exp: null) raise TypeError or
+        # OverflowError from PyJWT rather than PyJWTError. Treat every invalid
+        # token the same way instead of turning it into a 500.
         return None
-    return payload.get("sub")
+    subject = payload.get("sub")
+    if not isinstance(subject, str) or not subject:
+        return None
+    return subject
