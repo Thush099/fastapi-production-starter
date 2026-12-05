@@ -59,6 +59,12 @@ def decode_access_token(token: str) -> str | None:
         # OverflowError from PyJWT rather than PyJWTError. Treat every invalid
         # token the same way instead of turning it into a 500.
         return None
+    # PyJWT accepts numeric strings for exp, but RFC 7519 requires a JSON
+    # number (NumericDate). Reject strings and booleans before treating the
+    # token as a valid, unexpired credential.
+    expires_at = payload.get("exp")
+    if isinstance(expires_at, bool) or not isinstance(expires_at, (int, float)):
+        return None
     subject = payload.get("sub")
     if not isinstance(subject, str) or not subject:
         return None

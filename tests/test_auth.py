@@ -122,6 +122,20 @@ def test_token_with_malformed_expiry_is_unauthorized(client):
         assert response.status_code == 401, (exp, response.text)
 
 
+def test_token_with_string_expiry_is_unauthorized(client):
+    """PyJWT accepts numeric strings, but JWT NumericDate must be a number."""
+    _register(client)
+    token = jwt.encode(
+        {"sub": "dev@example.com", "exp": "9999999999"},
+        settings.secret_key,
+        algorithm=settings.algorithm,
+    )
+    response = client.get(
+        "/users/me", headers={"Authorization": f"Bearer {token}"}
+    )
+    assert response.status_code == 401, response.text
+
+
 class TestEmailCaseHandling:
     def test_register_stores_lowercase(self, client):
         res = client.post(
