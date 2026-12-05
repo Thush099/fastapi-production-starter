@@ -61,6 +61,24 @@ def test_register_rejects_short_password(client):
     assert response.status_code == 422
 
 
+def test_validation_error_does_not_echo_password(client):
+    password = "z" * 4
+    response = _register(client, password=password)
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", "password"]
+    assert set(response.json()["detail"][0]) == {"loc", "msg", "type"}
+    assert password not in response.text
+
+
+def test_lone_surrogate_password_returns_422_not_500(client):
+    response = client.post(
+        "/auth/register",
+        content=r'{"email":"surrogate@example.com","password":"abcdefgh\ud800"}',
+        headers={"Content-Type": "application/json"},
+    )
+    assert response.status_code == 422
+
+
 def test_me_without_token_is_unauthorized(client):
     response = client.get("/users/me")
     assert response.status_code == 401

@@ -19,7 +19,8 @@ starting point you can copy and adapt without undoing a tutorial's mistakes.
   length) and `from_attributes` serialization.
 - **Dependency injection** — `get_db` and `get_current_user` you can reuse on any route.
 - **Tests** — end-to-end pytest suite covering the full auth flow and its edge cases.
-- **Docker** + **GitHub Actions CI** — run it in a container, and every push is tested.
+- **Docker** + **GitHub Actions CI** — run it in a container; pushes to `main` and pull
+  requests are tested.
 
 ## Quickstart
 
@@ -45,6 +46,9 @@ works with the login endpoint), or hit `/health` to check it's up.
 | POST   | `/auth/login`    | public | Exchange credentials for a JWT     |
 | GET    | `/users/me`      | bearer | Return the current user            |
 
+Validation errors return `422` with field locations and messages; submitted values
+(including passwords) are not echoed back.
+
 ### Example
 
 ```bash
@@ -69,7 +73,7 @@ Unicode domain forms are the same account (and cannot be registered twice).
 pytest -q
 ```
 
-The suite runs against an in-memory SQLite database, so it needs no external services.
+The API tests use an in-memory SQLite database, so they need no external services.
 
 ## Run with Docker
 
@@ -123,4 +127,4 @@ This starter keeps things simple, but a real deployment should also:
 
 ## License
 
-MIT — use it, change it, ship it. Attribution appreciated but not required.
+[MIT](LICENSE) — use it, change it, ship it. Attribution appreciated but not required.
