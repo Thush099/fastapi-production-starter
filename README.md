@@ -30,7 +30,7 @@ cd fastapi-production-starter
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 
-cp .env.example .env         # then set SECRET_KEY to a long random value
+cp .env.example .env         # replace SECRET_KEY with `openssl rand -hex 32`
 uvicorn app.main:app --reload
 ```
 
@@ -112,14 +112,14 @@ Settings come from environment variables (or a `.env` file — see `.env.example
 | Variable                     | Default                  | Notes                                  |
 | ---------------------------- | ------------------------ | -------------------------------------- |
 | `DATABASE_URL`               | `sqlite:///./app.db`     | Any SQLAlchemy URL; use `postgresql+psycopg://...` for PostgreSQL |
-| `SECRET_KEY`                 | `change-me-in-production`| **Set a long random value in prod.**   |
+| `SECRET_KEY`                 | **(required)**           | At least 32 chars; missing, default, or placeholder values fail startup. |
 | `ACCESS_TOKEN_EXPIRE_MINUTES`| `30`                     | JWT lifetime                           |
 
 ## Going to production
 
 This starter keeps things simple, but a real deployment should also:
 
-- **Set `SECRET_KEY`** from a secrets manager, never the default.
+- **Set `SECRET_KEY`** from a secrets manager; startup rejects missing, default, or short values.
 - **Use Alembic** for database migrations instead of `Base.metadata.create_all`.
 - **Serve over HTTPS** and add rate limiting to the auth endpoints.
 - **Use PostgreSQL** (set `DATABASE_URL=postgresql+psycopg://...`) rather than SQLite

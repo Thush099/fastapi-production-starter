@@ -1,4 +1,10 @@
 """Test fixtures: an in-memory SQLite database wired into the app."""
+import os
+
+# Settings intentionally have no insecure default secret. Set a test-only key
+# before importing the app so tests exercise the normal configuration path.
+os.environ["SECRET_KEY"] = "test-secret-key-0123456789abcdef0123456789abcdef"
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
