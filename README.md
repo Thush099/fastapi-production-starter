@@ -14,7 +14,8 @@ starting point you can copy and adapt without undoing a tutorial's mistakes.
  not truncated); tokens signed with PyJWT.
 - **SQLAlchemy 2.0** — typed ORM models and a scoped session dependency. Defaults to
   SQLite so it runs anywhere; set `DATABASE_URL=postgresql+psycopg://...` for
-  PostgreSQL (the psycopg driver is included).
+  PostgreSQL (the psycopg driver is included). Heroku/Render/Railway style
+  `postgres://` and plain `postgresql://` URLs are mapped to that driver automatically.
 - **Pydantic v2** — request/response schemas with validation (e.g. email format, password
   length) and `from_attributes` serialization.
 - **Dependency injection** — `get_db` and `get_current_user` you can reuse on any route.
@@ -111,7 +112,7 @@ Settings come from environment variables (or a `.env` file — see `.env.example
 
 | Variable                     | Default                  | Notes                                  |
 | ---------------------------- | ------------------------ | -------------------------------------- |
-| `DATABASE_URL`               | `sqlite:///./app.db`     | Any SQLAlchemy URL; use `postgresql+psycopg://...` for PostgreSQL |
+| `DATABASE_URL`               | `sqlite:///./app.db`     | Any SQLAlchemy URL. PostgreSQL URLs (`postgres://`, `postgresql://`, `postgresql+psycopg://`) all use the installed psycopg driver |
 | `SECRET_KEY`                 | **(required)**           | At least 32 chars; missing, default, or placeholder values fail startup. |
 | `ACCESS_TOKEN_EXPIRE_MINUTES`| `30`                     | JWT lifetime                           |
 

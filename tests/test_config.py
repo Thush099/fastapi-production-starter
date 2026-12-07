@@ -40,3 +40,31 @@ def test_postgresql_driver_is_installed():
         assert engine.dialect.driver == "psycopg"
     finally:
         engine.dispose()
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "postgres://user:pass@db.example:5432/app",
+        "postgresql://user:pass@db.example:5432/app",
+        "postgresql+psycopg://user:pass@db.example:5432/app",
+    ],
+)
+def test_postgres_urls_use_the_installed_driver(url):
+    # Heroku/Render/Railway hand out `postgres://`; a bare `postgresql://` makes
+    # SQLAlchemy look for psycopg2, which requirements.txt does not install.
+    from app.db import normalize_database_url
+
+    engine = create_engine(normalize_database_url(url))
+    try:
+        assert engine.dialect.name == "postgresql"
+        assert engine.dialect.driver == "psycopg"
+    finally:
+        engine.dispose()
+
+
+def test_non_postgres_urls_are_left_alone():
+    from app.db import normalize_database_url
+
+    for url in ("sqlite:///./app.db", "mysql+pymysql://u:p@localhost/db", ""):
+        assert normalize_database_url(url) == url
