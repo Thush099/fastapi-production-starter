@@ -1,5 +1,5 @@
 """Application settings, loaded from environment variables or a .env file."""
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _INSECURE_SECRET_KEYS = {
@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     # silently sign tokens with a value everyone can read from this file.
     secret_key: str
     algorithm: str = "HS256"
-    access_token_expire_minutes: int = 30
+    access_token_expire_minutes: int = Field(default=30, gt=0)
 
     model_config = SettingsConfigDict(
         env_file=".env", extra="ignore", hide_input_in_errors=True

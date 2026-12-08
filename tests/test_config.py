@@ -33,6 +33,16 @@ def test_long_secret_key_is_accepted():
     assert Settings(secret_key="a" * 32).secret_key == "a" * 32
 
 
+@pytest.mark.parametrize("minutes", [0, -1])
+def test_non_positive_token_lifetime_is_rejected(minutes):
+    with pytest.raises(ValidationError):
+        Settings(secret_key="a" * 32, access_token_expire_minutes=minutes)
+
+
+def test_default_token_lifetime_is_positive():
+    assert Settings(secret_key="a" * 32).access_token_expire_minutes == 30
+
+
 def test_postgresql_driver_is_installed():
     engine = create_engine("postgresql+psycopg://user:pass@localhost/db")
     try:

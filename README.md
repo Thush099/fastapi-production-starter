@@ -114,7 +114,7 @@ Settings come from environment variables (or a `.env` file — see `.env.example
 | ---------------------------- | ------------------------ | -------------------------------------- |
 | `DATABASE_URL`               | `sqlite:///./app.db`     | Any SQLAlchemy URL. PostgreSQL URLs (`postgres://`, `postgresql://`, `postgresql+psycopg://`) all use the installed psycopg driver |
 | `SECRET_KEY`                 | **(required)**           | At least 32 chars; missing, default, or placeholder values fail startup. |
-| `ACCESS_TOKEN_EXPIRE_MINUTES`| `30`                     | JWT lifetime                           |
+| `ACCESS_TOKEN_EXPIRE_MINUTES`| `30`                     | JWT lifetime; must be a positive integer |
 
 ## Going to production
 
