@@ -1,11 +1,10 @@
 """Password hashing and JWT creation/verification."""
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import bcrypt
 import jwt
 
 from .config import settings
-
 
 # bcrypt only uses the first 72 bytes of a password. Accepting longer input
 # would silently truncate it, so a different tail would still authenticate.
@@ -38,7 +37,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 
 def create_access_token(subject: str) -> str:
-    expire = datetime.now(timezone.utc) + timedelta(
+    expire = datetime.now(UTC) + timedelta(
         minutes=settings.access_token_expire_minutes
     )
     payload = {"sub": subject, "exp": expire}

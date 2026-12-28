@@ -18,7 +18,7 @@ def register(payload: UserCreate, db: Session = Depends(get_db)) -> User:
     if db.query(User).filter(User.email == payload.email).first():
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT, detail="Email already registered"
-        )
+        ) from None
     user = User(email=payload.email, hashed_password=hash_password(payload.password))
     db.add(user)
     try:
@@ -28,7 +28,7 @@ def register(payload: UserCreate, db: Session = Depends(get_db)) -> User:
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT, detail="Email already registered"
-        )
+        ) from None
     db.refresh(user)
     return user
 
