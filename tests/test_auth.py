@@ -6,9 +6,7 @@ from app.config import settings
 
 
 def _register(client, email="dev@example.com", password="strongpass1"):
-    return client.post(
-        "/auth/register", json={"email": email, "password": password}
-    )
+    return client.post("/auth/register", json={"email": email, "password": password})
 
 
 def test_register_login_and_me(client):
@@ -23,9 +21,7 @@ def test_register_login_and_me(client):
     assert response.status_code == 200
     token = response.json()["access_token"]
 
-    response = client.get(
-        "/users/me", headers={"Authorization": f"Bearer {token}"}
-    )
+    response = client.get("/users/me", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 200
     assert response.json()["email"] == "dev@example.com"
 
@@ -47,9 +43,7 @@ def test_concurrent_duplicate_register_conflicts(client, monkeypatch):
 
 def test_login_with_wrong_password_is_unauthorized(client):
     _register(client)
-    response = client.post(
-        "/auth/login", data={"username": "dev@example.com", "password": "wrong"}
-    )
+    response = client.post("/auth/login", data={"username": "dev@example.com", "password": "wrong"})
     assert response.status_code == 401
 
 
@@ -89,9 +83,7 @@ def test_me_without_token_is_unauthorized(client):
 
 
 def test_me_with_garbage_token_is_unauthorized(client):
-    response = client.get(
-        "/users/me", headers={"Authorization": "Bearer not-a-real-token"}
-    )
+    response = client.get("/users/me", headers={"Authorization": "Bearer not-a-real-token"})
     assert response.status_code == 401
 
 
@@ -102,9 +94,7 @@ def test_token_without_expiry_is_unauthorized(client):
         settings.secret_key,
         algorithm=settings.algorithm,
     )
-    response = client.get(
-        "/users/me", headers={"Authorization": f"Bearer {token}"}
-    )
+    response = client.get("/users/me", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 401
 
 
@@ -116,9 +106,7 @@ def test_token_with_malformed_expiry_is_unauthorized(client):
             settings.secret_key,
             algorithm=settings.algorithm,
         )
-        response = client.get(
-            "/users/me", headers={"Authorization": f"Bearer {token}"}
-        )
+        response = client.get("/users/me", headers={"Authorization": f"Bearer {token}"})
         assert response.status_code == 401, (exp, response.text)
 
 
@@ -130,9 +118,7 @@ def test_token_with_string_expiry_is_unauthorized(client):
         settings.secret_key,
         algorithm=settings.algorithm,
     )
-    response = client.get(
-        "/users/me", headers={"Authorization": f"Bearer {token}"}
-    )
+    response = client.get("/users/me", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 401, response.text
 
 

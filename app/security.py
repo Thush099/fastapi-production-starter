@@ -1,4 +1,5 @@
 """Password hashing and JWT creation/verification."""
+
 from datetime import UTC, datetime, timedelta
 
 import bcrypt
@@ -15,9 +16,7 @@ def hash_password(password: str) -> str:
     """Hash a password, rejecting input bcrypt would silently truncate."""
     encoded = password.encode("utf-8")
     if len(encoded) > MAX_PASSWORD_BYTES:
-        raise ValueError(
-            f"Password must be at most {MAX_PASSWORD_BYTES} UTF-8 bytes"
-        )
+        raise ValueError(f"Password must be at most {MAX_PASSWORD_BYTES} UTF-8 bytes")
     return bcrypt.hashpw(encoded, bcrypt.gensalt()).decode()
 
 
@@ -37,9 +36,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 
 def create_access_token(subject: str) -> str:
-    expire = datetime.now(UTC) + timedelta(
-        minutes=settings.access_token_expire_minutes
-    )
+    expire = datetime.now(UTC) + timedelta(minutes=settings.access_token_expire_minutes)
     payload = {"sub": subject, "exp": expire}
     return jwt.encode(payload, settings.secret_key, algorithm=settings.algorithm)
 

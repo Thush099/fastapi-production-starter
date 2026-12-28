@@ -4,23 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fastapi-production-starter"
-version = "0.2.0"
+version = "0.2.1"
 description = "Production-minded FastAPI starter with JWT auth, SQLAlchemy 2.0, Pydantic v2, Docker Compose, and CI."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
-dependencies = [
-    "fastapi>=0.115.12",
-    "uvicorn[standard]>=0.34.0",
-    "sqlalchemy>=2.0.38",
-    "psycopg[binary]>=3.2.4",
-    "pydantic-settings>=2.7.1",
-    "PyJWT>=2.10.1",
-    "bcrypt>=4.2.1",
-    "email-validator>=2.2.0",
-    "python-multipart>=0.0.20",
-]
+dependencies = ["fastapi>=0.115.12,<1.0.0", "uvicorn[standard]>=0.34.0,<1.0.0", "sqlalchemy>=2.0.38,<3.0.0", "psycopg[binary]>=3.2.4,<4.0.0", "pydantic-settings>=2.7.1,<3.0.0", "PyJWT>=2.10.1,<3.0.0", "bcrypt>=4.2.1,<5.0.0", "email-validator>=2.2.0,<3.0.0", "python-multipart>=0.0.20,<1.0.0", "structlog>=24.1.0,<26.0.0"]
 
 [project.optional-dependencies]
 dev = [
@@ -29,6 +19,7 @@ dev = [
     "httpx>=0.28.1",
     "ruff>=0.8.0",
     "mypy>=1.13.0",
+    "bandit>=1.7.10",
 ]
 
 [tool.setuptools.packages.find]
@@ -51,5 +42,5 @@ check_untyped_defs = true
 source = ["app"]
 
 [tool.coverage.report]
-fail_under = 85
+fail_under = 90
 show_missing = true

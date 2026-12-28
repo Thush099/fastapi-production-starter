@@ -1,4 +1,5 @@
 """Test fixtures: an in-memory SQLite database wired into the app."""
+
 import os
 
 # Settings intentionally have no insecure default secret. Set a test-only key

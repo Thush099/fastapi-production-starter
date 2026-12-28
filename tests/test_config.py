@@ -1,4 +1,5 @@
 """Production database and settings checks."""
+
 import pytest
 from pydantic import ValidationError
 from sqlalchemy import create_engine
